@@ -1,0 +1,300 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Neon Drop">
+<meta name="theme-color" content="#0a0015">
+<title>Neon Drop</title>
+
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" href="icon.svg">
+
+<!-- Fonts loaded async so game works offline if they fail -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Audiowide&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
+
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; user-select: none; }
+
+  :root {
+    --bg: #0a0015;
+    --bg-2: #1a0030;
+    --cyan: #00ffff;
+    --magenta: #ff00ff;
+    --yellow: #ffee00;
+    --green: #00ff88;
+    --orange: #ff6600;
+    --display-font: 'Audiowide', 'Impact', 'Arial Black', sans-serif;
+    --body-font: 'JetBrains Mono', 'Courier New', monospace;
+  }
+
+  html, body {
+    height: 100%;
+    width: 100%;
+    overflow: hidden;
+    background: var(--bg);
+    font-family: var(--body-font);
+    color: white;
+    touch-action: none;
+  }
+
+  body {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: env(safe-area-inset-top) 12px env(safe-area-inset-bottom);
+    background:
+      radial-gradient(ellipse at top, #2a0050 0%, transparent 50%),
+      radial-gradient(ellipse at bottom, #500030 0%, transparent 50%),
+      var(--bg);
+  }
+
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image:
+      linear-gradient(rgba(255,0,255,0.03) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(0,255,255,0.03) 1px, transparent 1px);
+    background-size: 30px 30px;
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  .header {
+    width: 100%;
+    max-width: 480px;
+    padding: 16px 4px 12px;
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-end;
+    z-index: 1;
+  }
+
+  .title {
+    font-family: var(--display-font);
+    font-size: clamp(20px, 5.5vw, 26px);
+    letter-spacing: 2px;
+    background: linear-gradient(90deg, var(--cyan), var(--magenta));
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+    filter: drop-shadow(0 0 8px rgba(255,0,255,0.5));
+  }
+
+  .scores { display: flex; gap: 16px; font-size: 11px; text-transform: uppercase; letter-spacing: 1px; }
+  .score-box { text-align: right; }
+  .score-label { color: rgba(255,255,255,0.5); font-size: 9px; }
+  .score-val {
+    font-family: var(--display-font);
+    font-size: 18px;
+    color: var(--cyan);
+    text-shadow: 0 0 8px var(--cyan);
+  }
+  .score-val.best { color: var(--yellow); text-shadow: 0 0 8px var(--yellow); }
+
+  .next-preview {
+    width: 100%;
+    max-width: 480px;
+    padding: 6px 10px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    background: rgba(255,255,255,0.03);
+    border: 1px solid rgba(255,255,255,0.1);
+    border-radius: 10px;
+    margin-bottom: 8px;
+    z-index: 1;
+  }
+  .next-label { font-size: 9px; letter-spacing: 2px; color: rgba(255,255,255,0.5); text-transform: uppercase; }
+  .next-orb { width: 20px; height: 20px; border-radius: 50%; flex-shrink: 0; }
+
+  #game {
+    flex: 1;
+    width: 100%;
+    max-width: 480px;
+    max-height: calc(100vh - 180px);
+    border: 2px solid rgba(255,0,255,0.3);
+    border-radius: 16px;
+    background:
+      radial-gradient(ellipse at 50% 30%, rgba(102,0,255,0.15), transparent 70%),
+      linear-gradient(180deg, rgba(0,0,0,0.4), rgba(0,0,0,0.7));
+    box-shadow:
+      0 0 40px rgba(255,0,255,0.2),
+      inset 0 0 60px rgba(0,0,0,0.5);
+    touch-action: none;
+    z-index: 1;
+  }
+
+  .controls {
+    width: 100%;
+    max-width: 480px;
+    padding: 10px 0;
+    display: flex;
+    justify-content: center;
+    gap: 10px;
+    z-index: 1;
+  }
+
+  button {
+    font-family: var(--body-font);
+    font-weight: 700;
+    font-size: 11px;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    padding: 10px 20px;
+    background: transparent;
+    color: var(--cyan);
+    border: 1px solid var(--cyan);
+    border-radius: 8px;
+    cursor: pointer;
+    transition: all 0.2s;
+    box-shadow: 0 0 12px rgba(0,255,255,0.3), inset 0 0 12px rgba(0,255,255,0.1);
+  }
+  button:active { transform: scale(0.95); background: rgba(0,255,255,0.15); }
+
+  .overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(10,0,21,0.85);
+    backdrop-filter: blur(8px);
+    display: none;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    z-index: 10;
+    padding: 20px;
+  }
+  .overlay.show { display: flex; }
+
+  .overlay-title {
+    font-family: var(--display-font);
+    font-size: 40px;
+    letter-spacing: 4px;
+    margin-bottom: 8px;
+    text-align: center;
+    background: linear-gradient(90deg, var(--magenta), var(--yellow));
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+    filter: drop-shadow(0 0 12px rgba(255,0,255,0.6));
+  }
+  .overlay-sub { font-size: 12px; letter-spacing: 2px; color: rgba(255,255,255,0.6); margin-bottom: 24px; text-transform: uppercase; text-align: center; }
+  .overlay-score { font-family: var(--display-font); font-size: 56px; color: var(--cyan); text-shadow: 0 0 20px var(--cyan); margin-bottom: 8px; }
+  .overlay-best { font-size: 11px; color: var(--yellow); margin-bottom: 32px; letter-spacing: 2px; }
+  .overlay button {
+    font-size: 14px;
+    padding: 14px 32px;
+    color: var(--magenta);
+    border-color: var(--magenta);
+    box-shadow: 0 0 16px rgba(255,0,255,0.4), inset 0 0 16px rgba(255,0,255,0.1);
+  }
+
+  .how-to {
+    font-size: 11px;
+    line-height: 1.7;
+    color: rgba(255,255,255,0.7);
+    text-align: center;
+    max-width: 300px;
+    margin-bottom: 24px;
+  }
+  .how-to strong { color: var(--cyan); }
+
+  .offline-badge {
+    position: fixed;
+    top: calc(env(safe-area-inset-top) + 8px);
+    left: 50%;
+    transform: translateX(-50%);
+    font-size: 9px;
+    letter-spacing: 2px;
+    color: var(--green);
+    background: rgba(0,255,136,0.1);
+    border: 1px solid rgba(0,255,136,0.3);
+    padding: 3px 8px;
+    border-radius: 10px;
+    z-index: 20;
+    opacity: 0;
+    transition: opacity 0.3s;
+    pointer-events: none;
+  }
+  .offline-badge.show { opacity: 1; }
+</style>
+</head>
+<body>
+
+<div class="offline-badge" id="offlineBadge">OFFLINE READY</div>
+
+<div class="header">
+  <div class="title">NEON&nbsp;DROP</div>
+  <div class="scores">
+    <div class="score-box">
+      <div class="score-label">Score</div>
+      <div class="score-val" id="score">0</div>
+    </div>
+    <div class="score-box">
+      <div class="score-label">Best</div>
+      <div class="score-val best" id="best">0</div>
+    </div>
+  </div>
+</div>
+
+<div class="next-preview">
+  <span class="next-label">Next</span>
+  <div class="next-orb" id="nextOrb"></div>
+  <span class="next-label" id="nextTier" style="color: rgba(255,255,255,0.7)">—</span>
+</div>
+
+<canvas id="game"></canvas>
+
+<div class="controls">
+  <button id="resetBtn">Reset</button>
+  <button id="helpBtn">How to Play</button>
+</div>
+
+<div class="overlay" id="startOverlay">
+  <div class="overlay-title">NEON DROP</div>
+  <div class="overlay-sub">Merge &middot; Combo &middot; Survive</div>
+  <div class="how-to">
+    <strong>Tap or drag</strong> across the top to aim.<br>
+    <strong>Release</strong> to drop the orb.<br>
+    Two of the same merge into the next tier.<br>
+    Don't let orbs cross the <strong style="color:var(--magenta)">pink line</strong>.
+  </div>
+  <button id="startBtn">Start Game</button>
+</div>
+
+<div class="overlay" id="gameOverOverlay">
+  <div class="overlay-title">GAME OVER</div>
+  <div class="overlay-sub">The neon fades...</div>
+  <div class="overlay-score" id="finalScore">0</div>
+  <div class="overlay-best" id="finalBest">Best: 0</div>
+  <button id="againBtn">Play Again</button>
+</div>
+
+<script src="game.js"></script>
+<script>
+  // Register service worker for offline support
+  if ('serviceWorker' in navigator) {
+    window.addEventListener('load', () => {
+      navigator.serviceWorker.register('sw.js')
+        .then(reg => {
+          // Show offline-ready badge briefly when fully cached
+          if (reg.active) {
+            const badge = document.getElementById('offlineBadge');
+            badge.classList.add('show');
+            setTimeout(() => badge.classList.remove('show'), 2500);
+          }
+        })
+        .catch(err => console.log('SW registration failed:', err));
+    });
+  }
+</script>
+
+</body>
+</html>

@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <defs>
+    <radialGradient id="bg" cx="50%" cy="30%" r="70%">
+      <stop offset="0%" stop-color="#ff00ff"/>
+      <stop offset="40%" stop-color="#6600ff"/>
+      <stop offset="100%" stop-color="#0a0015"/>
+    </radialGradient>
+    <radialGradient id="orb1" cx="35%" cy="30%">
+      <stop offset="0%" stop-color="#ffffff"/>
+      <stop offset="30%" stop-color="#66ffff"/>
+      <stop offset="100%" stop-color="#00ffff"/>
+    </radialGradient>
+    <radialGradient id="orb2" cx="35%" cy="30%">
+      <stop offset="0%" stop-color="#ffffff"/>
+      <stop offset="30%" stop-color="#ff66ff"/>
+      <stop offset="100%" stop-color="#ff00ff"/>
+    </radialGradient>
+    <filter id="glow">
+      <feGaussianBlur stdDeviation="8" result="blur"/>
+      <feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge>
+    </filter>
+  </defs>
+  <rect width="512" height="512" rx="112" fill="url(#bg)"/>
+  <!-- grid lines -->
+  <g stroke="#ff00ff" stroke-width="0.5" opacity="0.15">
+    <line x1="0" y1="128" x2="512" y2="128"/>
+    <line x1="0" y1="256" x2="512" y2="256"/>
+    <line x1="0" y1="384" x2="512" y2="384"/>
+    <line x1="128" y1="0" x2="128" y2="512"/>
+    <line x1="256" y1="0" x2="256" y2="512"/>
+    <line x1="384" y1="0" x2="384" y2="512"/>
+  </g>
+  <!-- orbs -->
+  <circle cx="180" cy="340" r="70" fill="url(#orb2)" filter="url(#glow)"/>
+  <circle cx="320" cy="220" r="90" fill="url(#orb1)" filter="url(#glow)"/>
+</svg>
